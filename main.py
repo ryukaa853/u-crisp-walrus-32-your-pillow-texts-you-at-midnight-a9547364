@@ -21,12 +21,21 @@ import os
 LINE = "u up? I'm a head pillow. Whatever your knee is doing down there is between you and God."
 
 
+__all__ = ["LINE", "validate", "main"]
+
+
 def validate(line: str) -> None:
     """Enforce the gate: UTF-8 text, 1-140 chars, one line, ends with a period."""
     assert isinstance(line, str), "entry must be a string"
     line.encode("utf-8")  # raises if not encodable as UTF-8
     assert 1 <= len(line) <= 140, f"entry must be 1-140 chars, got {len(line)}"
     assert "\n" not in line and "\r" not in line, "entry must be a single line"
+    assert all(
+        char == " " or not char.isspace() for char in line
+    ), "entry must not contain tabs or other whitespace"
+    assert all(
+        ord(char) >= 32 and ord(char) != 127 for char in line
+    ), "entry must not contain control characters"
     assert line.endswith("."), "entry must end with a period"
     assert line == line.strip(), "entry must not have surrounding whitespace"
 
